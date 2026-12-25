@@ -703,7 +703,7 @@ async function loadFromURL(value){
   if(sequence!==importSequence)throw new Error('本次加载已被更新的结果替代');
   return loadResult(result);
 }
-window.NautilusQuote=Object.freeze({version:'1.1.1',loadResult,loadFromURL,getSelection:exportSelection,
+window.NautilusQuote=Object.freeze({version:'1.2.0',loadResult,loadFromURL,getSelection:exportSelection,
   // ready means the DOM/API is ready, not that an automatic demo request has completed.
   ready:Promise.resolve(),
   getResult(){return activeResult?JSON.parse(JSON.stringify(activeResult)):null;}
