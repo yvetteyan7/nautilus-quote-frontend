@@ -81,7 +81,9 @@ result
 }
 ```
 
-这是演示路线。前端按返回值展示，没有把分项相加后替换服务器成本。对无法计算的路线，分项未知保留 `null`；不能填成零。
+前端使用精排选中的路线。无法计算的分项保留 `null`。采用 `china-landed/1.1-uk-vat` 时，所有参与比价的英国仓路线均有 `uk_vat_included: true`，`uk_vat_cny` 为税费明细，已包含在 `components_cny.tax` 和 `total_cost_cny` 内。其他仓不附加英国仓税额。
+
+预检关联到原货源时，按货源和路线核对，费用以同次精排回包为准。关联不到时直接使用 `ranking.estimated_cost.selected_route`。两种路径都使用该路线的 `total_cost_cny`，不得再补 VAT、重新选仓或用旧的未税总额覆盖。若货价或运费已经变化，应重新精排。
 
 ### 图片
 
@@ -141,6 +143,15 @@ result
   "candidate_rank": 1,
   "quote_cny": 138,
   "machine_quote_cny": 146.25,
+  "selected_route": {
+    "route_id": "gb-to-cn",
+    "warehouse_id": "gb",
+    "total_cost_cny": 112.50,
+    "components_cny": {"sale": 87.50, "shipping": 10, "tax": 0},
+    "transfer_to_china_cny": 15,
+    "uk_vat_cny": 0,
+    "uk_vat_included": true
+  },
   "prepayment": {
     "rule": "quote-prepayment/1",
     "quoteCny": 138,

@@ -41,9 +41,9 @@ function source() {return release()?.sources?.find(s => s.id === state.source) |
 function draftKey(s=source()) {return JSON.stringify([activeResultID,selectedUserId,state.release,s.id]);}
 function draft(s=source()) {return drafts[draftKey(s)]||{};}
 function routes() {return source()?.ranking?.estimated_cost?.routes || [];}
-function route() {return routes()[state.route] || null;}
+function route() {return bestRoute(source());}
 function currentCost() {return route()?.total_cost_cny ?? null;}
-function bestRoute(s) {return s.ranking?.estimated_cost?.selected_route || null;}
+function bestRoute(s) {return s?.ranking?.estimated_cost?.selected_route || null;}
 function rankedCost(s) {return bestRoute(s)?.total_cost_cny ?? null;}
 const quotePricingRule=QuotePricing.VERSION+'/'+StrategyQuote.VERSION+'/'+QuoteUsers.VERSION;
 function pricingResult(s=source()) {
@@ -651,6 +651,7 @@ function exportSelection(){
     wish_id:release().wish_context.wish_id, user_profile_id:selectedUserId,
     release_id:state.release, source_id:s.id, platform_code:s.platform_code, product_id:s.product_id,
     original_rank:s.ranking.rank, candidate_rank:s.ranking.candidate_rank,
+    selected_route:JSON.parse(JSON.stringify(bestRoute(s))),
     quote_cny:Number.isFinite(price)?price:null, machine_quote_cny:s.quote_pricing.result.quoteCny,
     prepayment:quotePrepayment(price),
     description:$('#quote-description')?.value??QuoteDescriptions.resolveSource(s,saved),

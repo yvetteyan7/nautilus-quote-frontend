@@ -33,7 +33,8 @@ function rerankComparison(r) {
 function unifiedSelection(s,r) {
   const q=s.ranking;
   const routes=[...q.estimated_cost.routes.filter(p=>p.calculation_complete),...(q.estimated_cost.partial_quotes||[])];
-  const routeRows=routes.map(p=>'<tr><td>'+escape(warehouseName(p.warehouse_id))+'</td><td>'+cash(p.components_cny.sale)+'</td><td>'+cash(p.components_cny.tax)+'</td><td>'+cash(p.components_cny.shipping)+'</td><td>'+cash(p.transfer_to_china_cny)+'</td><td>'+cash(p.total_cost_cny)+'</td><td>'+escape(p.usable_for_ranking===false?(p.notes||[]).join('；'):'可计算')+'</td></tr>').join('');
+  const tax=p=>cash(p.components_cny.tax)+(p.uk_vat_included===true?'（含 VAT '+cash(p.uk_vat_cny)+'）':'');
+  const routeRows=routes.map(p=>'<tr><td>'+escape(warehouseName(p.warehouse_id))+'</td><td>'+cash(p.components_cny.sale)+'</td><td>'+tax(p)+'</td><td>'+cash(p.components_cny.shipping)+'</td><td>'+cash(p.transfer_to_china_cny)+'</td><td>'+cash(p.total_cost_cny)+'</td><td>'+escape(p.usable_for_ranking===false?(p.notes||[]).join('；'):'可计算')+'</td></tr>').join('');
   return '<section class="quote unified-selection" aria-label="采购成本"><div class="quote-heading"><h3>采购成本</h3></div><div class="unified-cost cost-display">'+unifiedCostDisplay(s)+'</div><div class="rerank-comparison-scroll"><table class="cost-table"><thead><tr><th>仓</th><th>商品</th><th>税</th><th>运费</th><th>转运</th><th>合计</th><th>状态</th></tr></thead><tbody>'+routeRows+'</tbody></table></div></section>';
 }
 

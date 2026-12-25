@@ -50,6 +50,18 @@
         check(object(quote?.result) && quote.userProfileId === profile.id, sp + '.quote_pricing', '定价缺失或不属于该用户');
         check(money(quote.result.quoteCny) && money(quote.result.costCny), sp + '.quote_pricing.result', '报价及成本必须为数值或 null');
         check(quote.result.costCny === (cost.selected_route?.total_cost_cny ?? null), sp + '.quote_pricing.result.costCny', '定价成本与排名成本不一致');
+        const selected = cost.selected_route;
+        if (selected && cost.cost_rule_version === 'china-landed/1.1-uk-vat') {
+          const route = cost.routes.find(r => r.route_id === selected.route_id);
+          check(route?.calculation_complete === true &&
+            ['warehouse_id','total_cost_cny','uk_vat_included','uk_vat_cny'].every(k => route[k] === selected[k]) &&
+            route.components_cny?.tax === selected.components_cny?.tax, sp + '.selected_route', '选仓与分仓成本不一致');
+          if (selected.warehouse_id === 'gb') {
+            check(selected.uk_vat_included === true && typeof selected.uk_vat_cny === 'number' &&
+              money(selected.uk_vat_cny) && typeof selected.components_cny?.tax === 'number' &&
+              selected.components_cny.tax >= selected.uk_vat_cny, sp + '.selected_route', '选中的英国仓 VAT 待核实');
+          }
+        }
         const deposit=quote.result.prepayment;
         if(deposit!==undefined && deposit!==null){
           const cents=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n*100-Math.round(n*100))<1e-6;

@@ -7,6 +7,26 @@ const images=require('../quote-images.js');
 const demo=require('../examples/demo-result.json');
 const copy=()=>JSON.parse(JSON.stringify(demo));
 
+test('VAT-inclusive route survives linked and unlinked imports, stale raw costs never override it',()=>{
+  const r=copy(),s=r.releases[0].sources[0],cost=s.ranking.estimated_cost;
+  cost.cost_rule_version='china-landed/1.1-uk-vat';
+  const gb={...cost.selected_route,total_cost_cny:623.56,uk_vat_cny:97.26,uk_vat_included:true,
+    components_cny:{sale:308.33,shipping:177.97,tax:97.26},transfer_to_china_cny:40};
+  cost.routes=[gb];cost.selected_route=structuredClone(gb);
+  s.quote_pricing.result={costCny:623.56,quoteCny:755.14};
+  for(const raw of [undefined,{costs_by_destination_warehouse:[{stocklocation:'UK',cnyEstimatecost:526.30}]}]){
+    s.warehouse_costs=raw;
+    const imported=adapter.prepare(r).index.releases[0].sources[0];
+    assert.deepEqual(imported.ranking.estimated_cost.selected_route,gb);
+    assert.equal(imported.quote_pricing.result.costCny,623.56);
+  }
+  cost.selected_route.uk_vat_cny=0;
+  assert.throws(()=>adapter.prepare(r),/选仓与分仓成本不一致/);
+  cost.selected_route=structuredClone(gb);
+  cost.selected_route.uk_vat_included=gb.uk_vat_included=false;
+  assert.throws(()=>adapter.prepare(r),/VAT 待核实/);
+});
+
 test('result remains immutable; all server rank/tag/pricing/copy/29-field records survive adaptation',()=>{
   const input=copy(),before=JSON.stringify(input),prepared=adapter.prepare(input);
   for(const [ri,r] of input.releases.entries())for(const [si,s] of r.sources.entries()){
